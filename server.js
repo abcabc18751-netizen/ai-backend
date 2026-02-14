@@ -13,16 +13,17 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+console.log("API KEY EXISTS:", !!process.env.OPENAI_API_KEY);
+
+
 app.post("/api/explain", async (req, res) => {
   try {
-    const { title, content, language } = req.body;
+    const { title, type, language } = req.body;
 
-    const prompt = `
-    Explain the following academic material in a simple and clear way.
-    Language: ${language}
-    Title: ${title}
-    Content: ${content}
-    `;
+    const prompt =
+      language === "ar"
+        ? `اشرح لي بشكل مبسط هذا ${type}: ${title}`
+        : `Explain in a simple academic way this ${type}: ${title}`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
@@ -34,7 +35,7 @@ app.post("/api/explain", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "AI explanation failed" });
+    res.status(500).json({ error: "AI Server Error" });
   }
 });
 
